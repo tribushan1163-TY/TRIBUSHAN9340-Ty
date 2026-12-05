@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>बालू व्यापार हिसाब-किताब (Sand Mining & Supply Ledger)</title>
+    <!-- Tailwind CSS for modern responsive UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Devanagari for crisp Hindi + English rendering -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Print styles for clean PDF / Paper report */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff;
+            }
+            .print-shadow-none {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-14">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-gradient-to-r from-amber-700 via-orange-700 to-stone-800 text-white shadow-lg sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-400/20 border border-amber-300/30 p-2.5 rounded-xl backdrop-blur-sm">
+                    <i data-lucide="truck" class="w-6 h-6 text-amber-300"></i>
+                </div>
+                <div>
+                    <h1 id="businessTitleDisplay" class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2 cursor-pointer" onclick="openBusinessNameModal()" title="अपने व्यापार/घाट का नाम बदलें">
+                        <span>माँ नर्मदा सैंड सप्लायर्स (बालू व्यापार)</span>
+                        <i data-lucide="pencil" class="w-3.5 h-3.5 text-amber-200 opacity-85"></i>
+                    </h1>
+                    <p class="text-xs text-amber-100/90">बालू बिक्री, डीज़ल, लेबर मजदूरी, रॉयल्टी और उधार बहीखाता</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="exportToCSV()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition shadow-sm">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    <span>Excel डाउनलोड</span>
+                </button>
+                <button onclick="window.print()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>प्रिंट निकालें</span>
+                </button>
+                <button onclick="openConfirmClearModal()" class="flex items-center gap-1.5 bg-rose-600/90 hover:bg-rose-600 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition" title="सभी पुराने रिकॉर्ड साफ़ करके नया खाता शुरू करें">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>नया खाता शुरू करें</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+
+        <!-- Print-Only Header -->
+        <div class="hidden print:block border-b-2 border-slate-800 pb-4 mb-4">
+            <h1 id="printBusinessTitle" class="text-2xl font-bold text-slate-900">माँ नर्मदा सैंड सप्लायर्स (बालू व्यापार)</h1>
+            <p class="text-sm text-slate-600">बालू व्यापार हिसाब-किताब रिपोर्ट • तारीख: <span id="printDate"></span></p>
+        </div>
+
+        <!-- 1. Dashboard Summary Cards (6 Sand Business Key Metrics) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- 1. Total Sand Sale Income -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-emerald-500 border-y border-r border-slate-200 print-shadow-none flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">कुल बालू बिक्री (नकद + जमा)</p>
+                    <h2 id="totalSaleIncomeEl" class="text-2xl font-extrabold text-emerald-600 mt-1">₹0</h2>
+                    <p class="text-xs text-slate-500 mt-1">नकद बिक्री + उधार से प्राप्त राशि</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="indian-rupee" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- 2. Total Diesel Expense -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-orange-500 border-y border-r border-slate-200 print-shadow-none flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">कुल डीज़ल खर्चा (Diesel)</p>
+                    <h2 id="totalDieselEl" class="text-2xl font-extrabold text-orange-600 mt-1">₹0</h2>
+                    <p class="text-xs text-slate-500 mt-1">हाइवा, ट्रैक्टर, जेसीबी और पंप डीज़ल</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="fuel" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- 3. Total Labour Expense -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-blue-500 border-y border-r border-slate-200 print-shadow-none flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">कुल लेबर खर्चा (Labour)</p>
+                    <h2 id="totalLabourEl" class="text-2xl font-extrabold text-blue-600 mt-1">₹0</h2>
+                    <p class="text-xs text-slate-500 mt-1">लोडिंग लेबर मजदूरी और खुराक</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="hard-hat" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- 4. Other Expenses & Royalty -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-purple-500 border-y border-r border-slate-200 print-shadow-none flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">अन्य खर्चे / रॉयल्टी</p>
+                    <h2 id="totalOtherRoyaltyEl" class="text-2xl font-extrabold text-purple-600 mt-1">₹0</h2>
+                    <p class="text-xs text-slate-500 mt-1">रॉयल्टी पर्ची, परमिट, गाड़ी रिपेयरिंग</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="file-badge" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- 5. Net Profit / Loss -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-indigo-600 border-y border-r border-slate-200 print-shadow-none flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">शुद्ध मुनाफ़ा / नुकसान</p>
+                    <h2 id="netProfitEl" class="text-2xl font-extrabold text-indigo-700 mt-1">₹0</h2>
+                    <p id="profitStatusEl" class="text-xs text-slate-500 mt-1">कुल आमदनी - सभी खर्चे</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="wallet" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- 6. Market Udhaar / Pending Dues -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-amber-500 border-y border-r border-slate-200 print-shadow-none flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">बाज़ार उधार बाकी (Dues)</p>
+                    <h2 id="netUdhaarEl" class="text-2xl font-extrabold text-amber-600 mt-1">₹0</h2>
+                    <p id="udhaarSubtextEl" class="text-xs text-slate-500 mt-1">ग्राहकों से लेना बाकी है</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="users" class="w-6 h-6"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Workspace Grid: Left Quick Entry Form + Right Ledger & Reports -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- 2. Left Column: Quick Entry Form in Hindi -->
+            <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 no-print">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 mb-4">
+                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-amber-600"></i>
+                        <span>नया हिसाब लिखें (Quick Entry)</span>
+                    </h3>
+                    <span class="text-[11px] font-semibold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full">आसान एंट्री</span>
+                </div>
+
+                <form id="transactionForm" class="space-y-4">
+                    <!-- Entry Type Selector (7 Specific Sand Business Categories) -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-2">1. लेन-देन का प्रकार चुनें *</label>
+                        <div class="grid grid-cols-2 gap-2" id="typeSelectorGroup">
+                            <!-- 1. Sand Sale Cash/Online -->
+                            <button type="button" data-type="sand_sale" onclick="selectTxType('sand_sale')" class="tx-type-btn flex items-center gap-2 p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-xs font-bold transition text-left">
+                                <i data-lucide="banknote" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                                <div>
+                                    <div>बालू बिक्री</div>
+                                    <div class="text-[10px] font-normal opacity-80">नकद / ऑनलाइन</div>
+                                </div>
+                            </button>
+
+                            <!-- 2. Credit Sand Sale -->
+                            <button type="button" data-type="udhaar_sale" onclick="selectTxType('udhaar_sale')" class="tx-type-btn flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold transition text-left">
+                                <i data-lucide="book-up" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                                <div>
+                                    <div>उधार बालू बिक्री</div>
+                                    <div class="text-[10px] font-normal opacity-80">खाते में लिखें</div>
+                                </div>
+                            </button>
+
+                            <!-- 3. Diesel Expense -->
+                            <button type="button" data-type="diesel" onclick="selectTxType('diesel')" class="tx-type-btn flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold transition text-left">
+                                <i data-lucide="fuel" class="w-4 h-4 text-orange-600 shrink-0"></i>
+                                <div>
+                                    <div>डीज़ल खर्चा</div>
+                                    <div class="text-[10px] font-normal opacity-80">गाड़ी / पंप / JCB</div>
+                                </div>
+                            </button>
+
+                            <!-- 4. Labour Payment -->
+                            <button type="button" data-type="labour" onclick="selectTxType('labour')" class="tx-type-btn flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold transition text-left">
+                                <i data-lucide="hard-hat" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                                <div>
+                                    <div>लेबर भुगतान</div>
+                                    <div class="text-[10px] font-normal opacity-80">लोडिंग मजदूरी</div>
+                                </div>
+                            </button>
+
+                            <!-- 5. Royalty / Permit -->
+                            <button type="button" data-type="royalty" onclick="selectTxType('royalty')" class="tx-type-btn flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold transition text-left">
+                                <i data-lucide="file-check-2" class="w-4 h-4 text-purple-600 shrink-0"></i>
+                                <div>
+                                    <div>रॉयल्टी / परमिट</div>
+                                    <div class="text-[10px] font-normal opacity-80">पर्ची / खनिज शुल्क</div>
+                                </div>
+                            </button>
+
+                            <!-- 6. Vehicle Maintenance / Other Expense -->
+                            <button type="button" data-type="maintenance" onclick="selectTxType('maintenance')" class="tx-type-btn flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold transition text-left">
+                                <i data-lucide="wrench" class="w-4 h-4 text-rose-600 shrink-0"></i>
+                                <div>
+                                    <div>गाड़ी मेंटेनेंस / अन्य</div>
+                                    <div class="text-[10px] font-normal opacity-80">टायर, रिपेयर, चाय-पानी</div>
+                                </div>
+                            </button>
+
+                            <!-- 7. Udhaar Payment Received (Full Width) -->
+                            <button type="button" data-type="udhaar_jama" onclick="selectTxType('udhaar_jama')" class="col-span-2 tx-type-btn flex items-center justify-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold transition">
+                                <i data-lucide="user-check" class="w-4 h-4 text-teal-600 shrink-0"></i>
+                                <span>उधार जमा (ग्राहक से बकाया पैसा मिला)</span>
+                            </button>
+                        </div>
+                        <input type="hidden" id="txType" value="sand_sale">
+                    </div>
+
+                    <!-- Amount & Date Row -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="txAmount" class="block text-xs font-bold text-slate-700 mb-1">2. राशि (Amount ₹) *</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-base">₹</span>
+                                <input type="number" id="txAmount" step="0.01" min="1" required placeholder="0"
+                                    class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-lg font-extrabold text-slate-900 outline-none transition">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="txDate" class="block text-xs font-bold text-slate-700 mb-1">तारीख (Date) *</label>
+                            <input type="date" id="txDate" required
+                                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm font-medium outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Party / Driver / Labour Name -->
+                    <div>
+                        <label for="txParty" class="block text-xs font-bold text-slate-700 mb-1">
+                            3. पार्टी / ड्राइवर / लेबर का नाम <span id="partyRequiredBadge" class="text-slate-400 font-normal">(वैकल्पिक)</span>
+                        </label>
+                        <input type="text" id="txParty" list="partySuggestions" placeholder="जैसे: शर्मा कंस्ट्रक्शन, ड्राइवर राजू, लोडिंग टोली..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm outline-none transition">
+                        <datalist id="partySuggestions"></datalist>
+                    </div>
+
+                    <!-- Vehicle Number / Trip Details -->
+                    <div>
+                        <label for="txVehicle" class="block text-xs font-bold text-slate-700 mb-1">
+                            4. गाड़ी नंबर / ट्रिप विवरण <span class="text-slate-400 font-normal">(हाइवा, ट्रैक्टर, घन फीट/टन)</span>
+                        </label>
+                        <input type="text" id="txVehicle" placeholder="जैसे: CG-04-JA-4521 (हाइवा 600 घन फीट / 2 ट्रिप)"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm outline-none transition">
+                    </div>
+
+                    <!-- Notes / Description -->
+                    <div>
+                        <label for="txNotes" class="block text-xs font-bold text-slate-700 mb-1">5. विवरण / नोट्स (Notes)</label>
+                        <input type="text" id="txNotes" placeholder="जैसे: 50 लीटर डीज़ल, 6 लेबर की दिहाड़ी, रॉयल्टी नंबर..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm outline-none transition">
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-xl shadow-md shadow-amber-200 transition flex items-center justify-center gap-2 text-sm sm:text-base">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                        <span>हिसाब में सेव करें</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- 3. Right Column: 3 Tabs (सभी एंट्री, उधार खाता बही, कैटेगरी रिपोर्ट) -->
+            <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 print-shadow-none overflow-hidden">
+                
+                <!-- Navigation Tabs -->
+                <div class="flex flex-wrap border-b border-slate-200 bg-slate-100/80 px-3 pt-3 gap-1.5 no-print">
+                    <button id="tabHistoryBtn" onclick="switchTab('history')" class="px-3.5 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-amber-600 text-amber-800 bg-white flex items-center gap-1.5 transition">
+                        <i data-lucide="list-ordered" class="w-4 h-4"></i>
+                        <span>सभी एंट्री</span>
+                        <span id="historyCountBadge" class="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button id="tabKhataBtn" onclick="switchTab('khata')" class="px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>उधार खाता बही</span>
+                        <span id="khataCountBadge" class="bg-rose-100 text-rose-800 text-xs px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button id="tabReportBtn" onclick="switchTab('report')" class="px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+                        <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                        <span>कैटेगरी रिपोर्ट</span>
+                    </button>
+                </div>
+
+                <!-- TAB 1: सभी एंट्री (All Transactions Ledger) -->
+                <div id="viewHistory" class="p-4 sm:p-5 space-y-4">
+                    <!-- Search & Category Filter Controls -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 no-print">
+                        <div class="sm:col-span-5 relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="searchInput" oninput="renderApp()" placeholder="पार्टी, गाड़ी नंबर या नोट्स खोजें..."
+                                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <select id="filterTypeSelect" onchange="renderApp()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none font-medium">
+                                <option value="all">सभी कैटेगरी (All)</option>
+                                <option value="sand_sale">बालू बिक्री (नकद/ऑनलाइन)</option>
+                                <option value="udhaar_sale">उधार बालू बिक्री</option>
+                                <option value="udhaar_jama">उधार जमा (प्राप्त)</option>
+                                <option value="diesel">डीज़ल खर्चा</option>
+                                <option value="labour">लेबर भुगतान</option>
+                                <option value="royalty">रॉयल्टी / परमिट</option>
+                                <option value="maintenance">गाड़ी मेंटेनेंस / अन्य</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-3">
+                            <input type="date" id="filterDateInput" onchange="renderApp()" title="तारीख से फ़िल्टर करें"
+                                class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Active Filter Reset Bar -->
+                    <div id="activeFilterNotice" class="hidden items-center justify-between bg-amber-50 border border-amber-200 text-amber-900 px-3.5 py-2 rounded-xl text-xs no-print">
+                        <span>फ़िल्टर चालू है (चुनिंदा रिकॉर्ड दिख रहे हैं)</span>
+                        <button onclick="resetFilters()" class="font-bold underline hover:text-amber-950">सभी रिकॉर्ड दिखाएं</button>
+                    </div>
+
+                    <!-- Transactions Table -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                    <th class="py-3 px-3.5">तारीख</th>
+                                    <th class="py-3 px-3.5">पार्टी / गाड़ी व विवरण</th>
+                                    <th class="py-3 px-3.5">कैटेगरी</th>
+                                    <th class="py-3 px-3.5 text-right">राशि (₹)</th>
+                                    <th class="py-3 px-3 text-center no-print">हटाएं</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Rows injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyHistoryState" class="hidden text-center py-12 px-4">
+                        <div class="w-14 h-14 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-400">
+                            <i data-lucide="receipt" class="w-7 h-7"></i>
+                        </div>
+                        <h4 class="text-base font-bold text-slate-700">कोई एंट्री नहीं मिली</h4>
+                        <p class="text-xs text-slate-500 mt-1">बाईं तरफ़ दिए गए फ़ॉर्म से बालू बिक्री, डीज़ल या लेबर की नई एंट्री जोड़ें।</p>
+                    </div>
+                </div>
+
+                <!-- TAB 2: उधार खाता बही (Customer Credit/Udhaar Ledger) -->
+                <div id="viewKhata" class="hidden p-4 sm:p-5 space-y-4">
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-xs text-amber-950">
+                            <strong>ग्राहक उधार बही:</strong> जिस ग्राहक को उधार बालू दी गई है, उसका बकाया हिसाब यहाँ दिखता है।
+                        </div>
+                        <input type="text" id="khataSearchInput" oninput="renderApp()" placeholder="ग्राहक का नाम खोजें..."
+                            class="px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs focus:ring-2 focus:ring-amber-500 outline-none no-print">
+                    </div>
+
+                    <div id="khataCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Party Khata cards injected via JS -->
+                    </div>
+
+                    <div id="emptyKhataState" class="hidden text-center py-12 px-4">
+                        <div class="w-14 h-14 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-400">
+                            <i data-lucide="users" class="w-7 h-7"></i>
+                        </div>
+                        <h4 class="text-base font-bold text-slate-700">अभी कोई उधार खाता नहीं है</h4>
+                        <p class="text-xs text-slate-500 mt-1">'उधार बालू बिक्री' की एंट्री करने पर ग्राहक का खाता यहाँ अपने आप बन जाएगा।</p>
+                    </div>
+                </div>
+
+                <!-- TAB 3: कैटेगरी रिपोर्ट (Category-wise Breakdown) -->
+                <div id="viewReport" class="hidden p-4 sm:p-5 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <h4 class="text-base font-bold text-slate-800">कैटेगरी अनुसार पूरा लेखा-जोखा</h4>
+                            <p class="text-xs text-slate-500">बालू बिक्री के मुकाबले डीज़ल, लेबर और रॉयल्टी खर्च का प्रतिशत</p>
+                        </div>
+                    </div>
+
+                    <!-- Category Breakdown Bars -->
+                    <div id="categoryReportContainer" class="space-y-4">
+                        <!-- Report rows injected via JS -->
+                    </div>
+
+                    <!-- Summary Profit Box inside Report -->
+                    <div id="reportSummaryBox" class="rounded-2xl bg-slate-900 text-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <p class="text-xs text-slate-400 uppercase font-semibold">कुल आमदनी (नकद बिक्री + उधार वसूली)</p>
+                            <p id="repTotalIn" class="text-lg font-bold text-emerald-400 mt-0.5">₹0</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400 uppercase font-semibold">कुल खर्चा (डीज़ल + लेबर + रॉयल्टी + अन्य)</p>
+                            <p id="repTotalOut" class="text-lg font-bold text-rose-400 mt-0.5">₹0</p>
+                        </div>
+                        <div class="bg-white/10 px-4 py-2.5 rounded-xl">
+                            <p class="text-xs text-amber-200 uppercase font-semibold">शुद्ध बचत (Net Profit)</p>
+                            <p id="repNetProfit" class="text-xl font-extrabold text-white mt-0.5">₹0</p>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Toast Notification Banner -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-medium no-print">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMessage">सफलतापूर्वक सेव किया गया!</span>
+    </div>
+
+    <!-- Custom Modal: Partial Payment (आंशिक उधार जमा) -->
+    <div id="partialPayModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-bold text-slate-800">उधार जमा लिखें (Partial Payment)</h3>
+                <button onclick="closePartialPayModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+                पार्टी: <strong id="partialPartyNameDisplay" class="text-sm"></strong><br>
+                कुल बकाया राशि: <strong id="partialDueDisplay" class="text-sm text-rose-700"></strong>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">आज कितनी राशि जमा हुई? (₹) *</label>
+                <input type="number" id="partialPayAmountInput" step="0.01" min="1" placeholder="राशि लिखें"
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 text-lg font-bold outline-none">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">विवरण / माध्यम (नकद / फोनपे / बैंक)</label>
+                <input type="text" id="partialPayNotesInput" placeholder="जैसे: नकद प्राप्त / UPI से जमा"
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 text-sm outline-none">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closePartialPayModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">रद्द करें</button>
+                <button onclick="submitPartialPayment()" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">जमा सेव करें</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Modal: Edit Business Name -->
+    <div id="businessNameModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <h3 class="text-lg font-bold text-slate-800">अपने बालू व्यापार / घाट का नाम लिखें</h3>
+            <input type="text" id="businessNameInput" placeholder="जैसे: माँ नर्मदा सैंड सप्लायर्स"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm font-semibold">
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeBusinessNameModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">रद्द करें</button>
+                <button onclick="saveBusinessName()" class="px-4 py-2 rounded-xl text-sm font-bold bg-amber-600 text-white hover:bg-amber-700">सेव करें</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Modal: Confirm Reset Data (नया खाता शुरू करें) -->
+    <div id="confirmClearModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div class="flex items-center gap-3 text-rose-600">
+                <div class="bg-rose-100 p-2.5 rounded-xl">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">नया खाता शुरू करें (Reset Data)?</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">क्या आप सभी पुराने और डेमो रिकॉर्ड साफ़ करके शून्य (₹0) से अपना नया हिसाब शुरू करना चाहते हैं?</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeConfirmClearModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">नहीं, रहने दें</button>
+                <button onclick="clearAllTransactions()" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700">हाँ, सब साफ़ करें</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Storage Keys for Sand Business App
+        const STORAGE_KEY = 'balu_vyapar_hisab_v2';
+        const BIZ_NAME_KEY = 'balu_vyapar_name_v2';
+
+        // Date Helper
+        const getTodayStr = (offsetDays = 0) => {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            return d.toISOString().split('T')[0];
+        };
+
+        // Authentic Sample Entries for Sand Mining & Supply Business
+        const SAMPLE_SAND_ENTRIES = [
+            {
+                id: 'sand-1',
+                type: 'sand_sale',
+                amount: 18500,
+                party: 'बालाजी बिल्डर्स (नकद)',
+                vehicle: 'CG-04-JA-7821 (हाइवा 600 घन फीट)',
+                notes: 'साइट डिलीवरी नकद प्राप्त',
+                date: getTodayStr(0)
+            },
+            {
+                id: 'sand-2',
+                type: 'udhaar_sale',
+                amount: 24000,
+                party: 'शर्मा कंस्ट्रक्शन',
+                vehicle: 'CG-07-BC-3310 (2 हाइवा ट्रिप)',
+                notes: '15 दिन की उधारी पर सप्लाई (बिल #405)',
+                date: getTodayStr(-1)
+            },
+            {
+                id: 'sand-3',
+                type: 'diesel',
+                amount: 5400,
+                party: 'ड्राइवर राजू यादव (HP पेट्रोल पंप)',
+                vehicle: 'CG-04-JA-7821 (हाइवा)',
+                notes: '60 लीटर डीज़ल भरवाया',
+                date: getTodayStr(0)
+            },
+            {
+                id: 'sand-4',
+                type: 'labour',
+                amount: 2400,
+                party: 'महेश लोडिंग टोली (6 लेबर)',
+                vehicle: 'घाट लोडिंग पॉइंट #2',
+                notes: '4 ट्रैक्टर व 1 हाइवा बालू लोडिंग मजदूरी',
+                date: getTodayStr(0)
+            },
+            {
+                id: 'sand-5',
+                type: 'royalty',
+                amount: 3600,
+                party: 'खनिज विभाग रॉयल्टी काउंटर',
+                vehicle: 'रॉयल्टी पर्ची #8821 से #8824',
+                notes: '4 ट्रिप रॉयल्टी पास शुल्क',
+                date: getTodayStr(-1)
+            },
+            {
+                id: 'sand-6',
+                type: 'udhaar_jama',
+                amount: 10000,
+                party: 'शर्मा कंस्ट्रक्शन',
+                vehicle: 'पिछला बकाया खाता',
+                notes: 'बैंक ट्रांसफर (NEFT) द्वारा प्राप्त',
+                date: getTodayStr(0)
+            },
+            {
+                id: 'sand-7',
+                type: 'maintenance',
+                amount: 1850,
+                party: 'विश्वकर्मा गैरेज',
+                vehicle: 'CG-04-MC-1109 (ट्रैक्टर ट्रॉली)',
+                notes: 'हाइड्रोलिक पाइप और ग्रीसिंग रिपेयर',
+                date: getTodayStr(-2)
+            }
+        ];
+
+        // App State
+        let transactions = [];
+        let activeTab = 'history';
+        let activePartialParty = '';
+
+        // Initialize App on Load
+        window.onload = function() {
+            document.getElementById('txDate').value = getTodayStr(0);
+            document.getElementById('printDate').textContent = new Date().toLocaleDateString('hi-IN', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            });
+
+            const savedBizName = localStorage.getItem(BIZ_NAME_KEY);
+            if (savedBizName) {
+                updateBusinessTitleUI(savedBizName);
+            }
+
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData !== null) {
+                try {
+                    transactions = JSON.parse(savedData);
+                } catch (e) {
+                    transactions = [];
+                }
+            } else {
+                transactions = [...SAMPLE_SAND_ENTRIES];
+                saveTransactions();
+            }
+
+            lucide.createIcons();
+            renderApp();
+        };
+
+        // Format Indian Rupees
+        function formatINR(num) {
+            return '₹' + Number(num || 0).toLocaleString('en-IN', {
+                maximumFractionDigits: 2,
+                minimumFractionDigits: 0
+            });
+        }
+
+        function saveTransactions() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+        }
+
+        // Select Entry Type Button in Left Form
+        function selectTxType(type) {
+            document.getElementById('txType').value = type;
+            const partyInput = document.getElementById('txParty');
+            const partyBadge = document.getElementById('partyRequiredBadge');
+
+            // Reset all buttons
+            document.querySelectorAll('.tx-type-btn').forEach(btn => {
+                const isFull = btn.classList.contains('col-span-2');
+                btn.className = `${isFull ? 'col-span-2 flex items-center justify-center' : 'flex items-center'} tx-type-btn gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold transition text-left`;
+            });
+
+            const activeBtn = document.querySelector(`[data-type="${type}"]`);
+            const activeStyles = {
+                sand_sale: 'border-2 border-emerald-500 bg-emerald-50 text-emerald-900',
+                udhaar_sale: 'border-2 border-amber-500 bg-amber-50 text-amber-950',
+                diesel: 'border-2 border-orange-500 bg-orange-50 text-orange-950',
+                labour: 'border-2 border-blue-500 bg-blue-50 text-blue-950',
+                royalty: 'border-2 border-purple-500 bg-purple-50 text-purple-950',
+                maintenance: 'border-2 border-rose-500 bg-rose-50 text-rose-950',
+                udhaar_jama: 'col-span-2 justify-center border-2 border-teal-600 bg-teal-50 text-teal-950'
+            };
+
+            const isFull = type === 'udhaar_jama';
+            activeBtn.className = `${isFull ? 'col-span-2 flex items-center justify-center' : 'flex items-center'} tx-type-btn gap-2 p-2.5 rounded-xl ${activeStyles[type]} text-xs font-bold transition text-left`;
+
+            if (type === 'udhaar_sale' || type === 'udhaar_jama') {
+                partyInput.required = true;
+                partyBadge.textContent = '* (ग्राहक का नाम ज़रूरी)';
+                partyBadge.className = 'text-amber-700 font-bold';
+            } else {
+                partyInput.required = false;
+                partyBadge.textContent = '(वैकल्पिक)';
+                partyBadge.className = 'text-slate-400 font-normal';
+            }
+        }
+
+        // Form Submit Handler
+        document.getElementById('transactionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const type = document.getElementById('txType').value;
+            const amount = parseFloat(document.getElementById('txAmount').value);
+            const date = document.getElementById('txDate').value;
+            let party = document.getElementById('txParty').value.trim();
+            const vehicle = document.getElementById('txVehicle').value.trim();
+            const notes = document.getElementById('txNotes').value.trim();
+
+            if (isNaN(amount) || amount <= 0) {
+                showToast('कृपया सही राशि दर्ज करें!');
+                return;
+            }
+
+            if ((type === 'udhaar_sale' || type === 'udhaar_jama') && !party) {
+                showToast('उधार खाते के लिए ग्राहक/पार्टी का नाम लिखना ज़रूरी है!');
+                document.getElementById('txParty').focus();
+                return;
+            }
+
+            // Default party label if left blank for cash expenses/sales
+            if (!party) {
+                const defaultParties = {
+                    sand_sale: 'नकद ग्राहक (घाट बिक्री)',
+                    diesel: 'डीज़ल पंप खर्चा',
+                    labour: 'लोडिंग लेबर मजदूरी',
+                    royalty: 'रॉयल्टी / परमिट शुल्क',
+                    maintenance: 'गाड़ी मेंटेनेंस / अन्य खर्चा'
+                };
+                party = defaultParties[type] || 'सामान्य एंट्री';
+            }
+
+            const newTx = {
+                id: 'tx-' + Date.now(),
+                type,
+                amount,
+                party,
+                vehicle,
+                notes,
+                date
+            };
+
+            transactions.unshift(newTx);
+            saveTransactions();
+            renderApp();
+
+            // Clear fields for rapid next entry
+            document.getElementById('txAmount').value = '';
+            document.getElementById('txVehicle').value = '';
+            document.getElementById('txNotes').value = '';
+            showToast('नया हिसाब सफलतापूर्वक सेव हो गया!');
+        });
+
+        // Delete Entry
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            saveTransactions();
+            renderApp();
+            showToast('एंट्री हटा दी गई');
+        }
+
+        // One-Click Full Settlement from Khata Card
+        function settleFullUdhaar(partyName, balanceAmount) {
+            if (balanceAmount <= 0) return;
+            const settleTx = {
+                id: 'tx-' + Date.now(),
+                type: 'udhaar_jama',
+                amount: balanceAmount,
+                party: partyName,
+                vehicle: 'पूरा खाता चुकता (Full Settlement)',
+                notes: 'एक क्लिक में पूरा बकाया हिसाब चुकता किया गया',
+                date: getTodayStr(0)
+            };
+            transactions.unshift(settleTx);
+            saveTransactions();
+            renderApp();
+            showToast(`${partyName} का पूरा हिसाब चुकता हो गया!`);
+        }
+
+        // Open Partial Payment Modal
+        function openPartialPayModal(partyName, balanceAmount) {
+            activePartialParty = partyName;
+            document.getElementById('partialPartyNameDisplay').textContent = partyName;
+            document.getElementById('partialDueDisplay').textContent = formatINR(balanceAmount);
+            document.getElementById('partialPayAmountInput').value = '';
+            document.getElementById('partialPayAmountInput').max = balanceAmount;
+            document.getElementById('partialPayNotesInput').value = '';
+
+            document.getElementById('partialPayModal').classList.remove('hidden');
+            document.getElementById('partialPayModal').classList.add('flex');
+            document.getElementById('partialPayAmountInput').focus();
+        }
+
+        function closePartialPayModal() {
+            document.getElementById('partialPayModal').classList.add('hidden');
+            document.getElementById('partialPayModal').classList.remove('flex');
+        }
+
+        function submitPartialPayment() {
+            const amt = parseFloat(document.getElementById('partialPayAmountInput').value);
+            const notes = document.getElementById('partialPayNotesInput').value.trim() || 'आंशिक उधार जमा प्राप्त';
+
+            if (isNaN(amt) || amt <= 0) {
+                showToast('कृपया सही जमा राशि लिखें!');
+                return;
+            }
+
+            const newTx = {
+                id: 'tx-' + Date.now(),
+                type: 'udhaar_jama',
+                amount: amt,
+                party: activePartialParty,
+                vehicle: 'उधार किस्त जमा',
+                notes: notes,
+                date: getTodayStr(0)
+            };
+
+            transactions.unshift(newTx);
+            saveTransactions();
+            renderApp();
+            closePartialPayModal();
+            showToast(`${activePartialParty} से ${formatINR(amt)} जमा दर्ज हो गए!`);
+        }
+
+        // Switch Tabs
+        function switchTab(tab) {
+            activeTab = tab;
+            const tabs = {
+                history: { btn: document.getElementById('tabHistoryBtn'), view: document.getElementById('viewHistory') },
+                khata: { btn: document.getElementById('tabKhataBtn'), view: document.getElementById('viewKhata') },
+                report: { btn: document.getElementById('tabReportBtn'), view: document.getElementById('viewReport') }
+            };
+
+            Object.keys(tabs).forEach(key => {
+                if (key === tab) {
+                    tabs[key].btn.className = 'px-3.5 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-amber-600 text-amber-800 bg-white flex items-center gap-1.5 transition';
+                    tabs[key].view.classList.remove('hidden');
+                } else {
+                    tabs[key].btn.className = 'px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition';
+                    tabs[key].view.classList.add('hidden');
+                }
+            });
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterTypeSelect').value = 'all';
+            document.getElementById('filterDateInput').value = '';
+            renderApp();
+        }
+
+        // Render Dashboard, Ledger, Khata Book, and Category Report
+        function renderApp() {
+            let cashSandSale = 0;
+            let totalUdhaarSale = 0;
+            let totalUdhaarJama = 0;
+            let totalDiesel = 0;
+            let totalLabour = 0;
+            let totalRoyalty = 0;
+            let totalMaintenance = 0;
+
+            const partyMap = {};
+            const uniqueParties = new Set();
+
+            transactions.forEach(tx => {
+                if (tx.party) uniqueParties.add(tx.party);
+
+                switch (tx.type) {
+                    case 'sand_sale':
+                        cashSandSale += tx.amount;
+                        break;
+                    case 'udhaar_sale':
+                        totalUdhaarSale += tx.amount;
+                        const k1 = tx.party.trim();
+                        if (!partyMap[k1]) partyMap[k1] = { name: k1, udhaar: 0, jama: 0, count: 0 };
+                        partyMap[k1].udhaar += tx.amount;
+                        partyMap[k1].count += 1;
+                        break;
+                    case 'udhaar_jama':
+                        totalUdhaarJama += tx.amount;
+                        const k2 = tx.party.trim();
+                        if (!partyMap[k2]) partyMap[k2] = { name: k2, udhaar: 0, jama: 0, count: 0 };
+                        partyMap[k2].jama += tx.amount;
+                        partyMap[k2].count += 1;
+                        break;
+                    case 'diesel':
+                        totalDiesel += tx.amount;
+                        break;
+                    case 'labour':
+                        totalLabour += tx.amount;
+                        break;
+                    case 'royalty':
+                        totalRoyalty += tx.amount;
+                        break;
+                    case 'maintenance':
+                        totalMaintenance += tx.amount;
+                        break;
+                }
+            });
+
+            // Update Party Autocomplete Datalist
+            document.getElementById('partySuggestions').innerHTML = Array.from(uniqueParties)
+                .map(p => `<option value="${escapeHtml(p)}">`)
+                .join('');
+
+            // Calculated Business Totals
+            const totalSaleIncome = cashSandSale + totalUdhaarJama;
+            const totalOtherAndRoyalty = totalRoyalty + totalMaintenance;
+            const totalAllExpenses = totalDiesel + totalLabour + totalOtherAndRoyalty;
+            const netProfit = totalSaleIncome - totalAllExpenses;
+            const marketUdhaarPending = totalUdhaarSale - totalUdhaarJama;
+
+            // Update 6 Dashboard Summary Cards
+            document.getElementById('totalSaleIncomeEl').textContent = formatINR(totalSaleIncome);
+            document.getElementById('totalDieselEl').textContent = formatINR(totalDiesel);
+            document.getElementById('totalLabourEl').textContent = formatINR(totalLabour);
+            document.getElementById('totalOtherRoyaltyEl').textContent = formatINR(totalOtherAndRoyalty);
+
+            const netProfitEl = document.getElementById('netProfitEl');
+            const profitStatusEl = document.getElementById('profitStatusEl');
+            if (netProfit >= 0) {
+                netProfitEl.textContent = formatINR(netProfit);
+                netProfitEl.className = 'text-2xl font-extrabold text-indigo-700 mt-1';
+                profitStatusEl.textContent = 'शुद्ध मुनाफ़ा (Profit)';
+            } else {
+                netProfitEl.textContent = '-' + formatINR(Math.abs(netProfit));
+                netProfitEl.className = 'text-2xl font-extrabold text-rose-600 mt-1';
+                profitStatusEl.textContent = 'नुकसान / घाटा (Loss)';
+            }
+
+            const netUdhaarEl = document.getElementById('netUdhaarEl');
+            const udhaarSubtextEl = document.getElementById('udhaarSubtextEl');
+            if (marketUdhaarPending >= 0) {
+                netUdhaarEl.textContent = formatINR(marketUdhaarPending);
+                netUdhaarEl.className = 'text-2xl font-extrabold text-amber-600 mt-1';
+                udhaarSubtextEl.textContent = 'ग्राहकों से लेना बाकी है';
+            } else {
+                netUdhaarEl.textContent = formatINR(Math.abs(marketUdhaarPending));
+                netUdhaarEl.className = 'text-2xl font-extrabold text-teal-600 mt-1';
+                udhaarSubtextEl.textContent = 'ग्राहकों का एडवांस जमा है';
+            }
+
+            // Render TAB 1: All Transactions Table
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+            const typeFilter = document.getElementById('filterTypeSelect').value;
+            const dateFilter = document.getElementById('filterDateInput').value;
+
+            const filterNotice = document.getElementById('activeFilterNotice');
+            if (searchQuery || typeFilter !== 'all' || dateFilter) {
+                filterNotice.classList.remove('hidden');
+                filterNotice.classList.add('flex');
+            } else {
+                filterNotice.classList.add('hidden');
+                filterNotice.classList.remove('flex');
+            }
+
+            const filteredTx = transactions.filter(tx => {
+                const matchesSearch = !searchQuery ||
+                    (tx.party && tx.party.toLowerCase().includes(searchQuery)) ||
+                    (tx.vehicle && tx.vehicle.toLowerCase().includes(searchQuery)) ||
+                    (tx.notes && tx.notes.toLowerCase().includes(searchQuery));
+                const matchesType = typeFilter === 'all' || tx.type === typeFilter;
+                const matchesDate = !dateFilter || tx.date === dateFilter;
+                return matchesSearch && matchesType && matchesDate;
+            });
+
+            document.getElementById('historyCountBadge').textContent = filteredTx.length;
+
+            const tbody = document.getElementById('transactionTableBody');
+            const emptyHistory = document.getElementById('emptyHistoryState');
+
+            if (filteredTx.length === 0) {
+                tbody.innerHTML = '';
+                emptyHistory.classList.remove('hidden');
+            } else {
+                emptyHistory.classList.add('hidden');
+                tbody.innerHTML = filteredTx.map(tx => {
+                    const badge = getCategoryMeta(tx.type);
+                    const formattedDate = new Date(tx.date + 'T00:00:00').toLocaleDateString('hi-IN', {
+                        day: '2-digit', month: 'short', year: 'numeric'
+                    });
+
+                    return `
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="py-3 px-3.5 whitespace-nowrap text-xs text-slate-500 font-semibold">
+                                ${formattedDate}
+                            </td>
+                            <td class="py-3 px-3.5">
+                                <div class="font-bold text-slate-800 text-sm">${escapeHtml(tx.party)}</div>
+                                ${tx.vehicle ? `<div class="text-xs font-medium text-amber-800 bg-amber-50 inline-block px-1.5 py-0.5 rounded mt-0.5">🚛 ${escapeHtml(tx.vehicle)}</div>` : ''}
+                                ${tx.notes ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(tx.notes)}</div>` : ''}
+                            </td>
+                            <td class="py-3 px-3.5 whitespace-nowrap">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${badge.classes}">
+                                    ${badge.label}
+                                </span>
+                            </td>
+                            <td class="py-3 px-3.5 whitespace-nowrap text-right font-extrabold text-sm ${badge.amountColor}">
+                                ${badge.sign}${formatINR(tx.amount)}
+                            </td>
+                            <td class="py-3 px-3 whitespace-nowrap text-center no-print">
+                                <button onclick="deleteTransaction('${tx.id}')" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition" title="हटाएं">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Render TAB 2: Customer Udhaar Khata Book
+            const khataSearch = document.getElementById('khataSearchInput').value.toLowerCase().trim();
+            const parties = Object.values(partyMap).filter(p =>
+                !khataSearch || p.name.toLowerCase().includes(khataSearch)
+            );
+
+            document.getElementById('khataCountBadge').textContent = Object.keys(partyMap).length;
+
+            const khataGrid = document.getElementById('khataCardsGrid');
+            const emptyKhata = document.getElementById('emptyKhataState');
+
+            if (parties.length === 0) {
+                khataGrid.innerHTML = '';
+                emptyKhata.classList.remove('hidden');
+            } else {
+                emptyKhata.classList.add('hidden');
+                khataGrid.innerHTML = parties.map(p => {
+                    const due = p.udhaar - p.jama;
+                    const isClear = due === 0;
+                    const hasDue = due > 0;
+                    const safePartyName = escapeHtml(p.name).replace(/'/g, "\\'");
+
+                    return `
+                        <div class="border border-slate-200 rounded-2xl p-4 bg-white hover:shadow-md transition flex flex-col justify-between gap-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-800 font-extrabold flex items-center justify-center text-sm uppercase shrink-0">
+                                        ${escapeHtml(p.name.charAt(0))}
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(p.name)}</h4>
+                                        <p class="text-xs text-slate-400">${p.count} उधार लेन-देन</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    ${isClear
+                                        ? `<span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">हिसाब चुकता ✓</span>`
+                                        : hasDue
+                                            ? `<div class="text-[11px] text-rose-700 font-bold">बाकी लेना है</div>
+                                               <div class="text-base font-extrabold text-rose-600">${formatINR(due)}</div>`
+                                            : `<div class="text-[11px] text-teal-700 font-bold">एडवांस जमा है</div>
+                                               <div class="text-base font-extrabold text-teal-600">${formatINR(Math.abs(due))}</div>`
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 bg-slate-50 rounded-xl p-2.5 text-xs">
+                                <div>
+                                    <span class="text-slate-500 block">कुल उधार बालू:</span>
+                                    <span class="font-bold text-slate-800">${formatINR(p.udhaar)}</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block">कुल जमा राशि:</span>
+                                    <span class="font-bold text-emerald-600">${formatINR(p.jama)}</span>
+                                </div>
+                            </div>
+
+                            ${hasDue ? `
+                                <div class="flex items-center gap-2 pt-1 no-print">
+                                    <button onclick="openPartialPayModal('${safePartyName}', ${due})" class="flex-1 py-2 px-2.5 rounded-xl border border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs font-bold transition">
+                                        + आंशिक जमा
+                                    </button>
+                                    <button onclick="settleFullUdhaar('${safePartyName}', ${due})" class="flex-1 py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+                                        ✓ हिसाब चुकता / Settle
+                                    </button>
+                                </div>
+                            ` : `
+                                <div class="pt-1 no-print">
+                                    <button onclick="openPartialPayModal('${safePartyName}', 0)" class="w-full py-1.5 px-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                                        + एडवांस जमा लिखें
+                                    </button>
+                                </div>
+                            `}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Render TAB 3: Category-wise Breakdown Report
+            renderCategoryReport({
+                cashSandSale,
+                totalUdhaarJama,
+                totalUdhaarSale,
+                totalDiesel,
+                totalLabour,
+                totalRoyalty,
+                totalMaintenance,
+                totalSaleIncome,
+                totalAllExpenses,
+                netProfit
+            });
+
+            lucide.createIcons();
+        }
+
+        // Render Category Report Tab
+        function renderCategoryReport(stats) {
+            const items = [
+                { label: 'बालू बिक्री (नकद / ऑनलाइन)', amount: stats.cashSandSale, color: 'bg-emerald-500', text: 'text-emerald-700' },
+                { label: 'उधार वसूली (ग्राहकों से प्राप्त)', amount: stats.totalUdhaarJama, color: 'bg-teal-500', text: 'text-teal-700' },
+                { label: 'डीज़ल खर्चा (गाड़ी / पंप / JCB)', amount: stats.totalDiesel, color: 'bg-orange-500', text: 'text-orange-700' },
+                { label: 'लेबर भुगतान (लोडिंग मजदूरी)', amount: stats.totalLabour, color: 'bg-blue-500', text: 'text-blue-700' },
+                { label: 'रॉयल्टी / परमिट शुल्क', amount: stats.totalRoyalty, color: 'bg-purple-500', text: 'text-purple-700' },
+                { label: 'गाड़ी मेंटेनेंस / अन्य खर्चा', amount: stats.totalMaintenance, color: 'bg-rose-500', text: 'text-rose-700' }
+            ];
+
+            const maxVal = Math.max(...items.map(i => i.amount), 1);
+
+            document.getElementById('categoryReportContainer').innerHTML = items.map(item => {
+                const pct = Math.round((item.amount / maxVal) * 100);
+                return `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs sm:text-sm">
+                            <span class="font-bold text-slate-700">${item.label}</span>
+                            <span class="font-extrabold ${item.text}">${formatINR(item.amount)}</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                            <div class="${item.color} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('repTotalIn').textContent = formatINR(stats.totalSaleIncome);
+            document.getElementById('repTotalOut').textContent = formatINR(stats.totalAllExpenses);
+            document.getElementById('repNetProfit').textContent = (stats.netProfit >= 0 ? '' : '-') + formatINR(Math.abs(stats.netProfit));
+        }
+
+        // Category Styling & Hindi Labels
+        function getCategoryMeta(type) {
+            switch (type) {
+                case 'sand_sale':
+                    return { label: 'बालू बिक्री', classes: 'bg-emerald-100 text-emerald-800', amountColor: 'text-emerald-600', sign: '+' };
+                case 'udhaar_sale':
+                    return { label: 'उधार बालू बिक्री', classes: 'bg-amber-100 text-amber-900', amountColor: 'text-amber-600', sign: '' };
+                case 'udhaar_jama':
+                    return { label: 'उधार जमा', classes: 'bg-teal-100 text-teal-800', amountColor: 'text-teal-600', sign: '+' };
+                case 'diesel':
+                    return { label: 'डीज़ल खर्चा', classes: 'bg-orange-100 text-orange-800', amountColor: 'text-orange-600', sign: '-' };
+                case 'labour':
+                    return { label: 'लेबर भुगतान', classes: 'bg-blue-100 text-blue-800', amountColor: 'text-blue-600', sign: '-' };
+                case 'royalty':
+                    return { label: 'रॉयल्टी / परमिट', classes: 'bg-purple-100 text-purple-800', amountColor: 'text-purple-600', sign: '-' };
+                case 'maintenance':
+                    return { label: 'गाड़ी मेंटेनेंस / अन्य', classes: 'bg-rose-100 text-rose-800', amountColor: 'text-rose-600', sign: '-' };
+                default:
+                    return { label: type, classes: 'bg-slate-100 text-slate-800', amountColor: 'text-slate-800', sign: '' };
+            }
+        }
+
+        // Export CSV with UTF-8 BOM for Hindi Excel Support
+        function exportToCSV() {
+            if (transactions.length === 0) {
+                showToast('डाउनलोड करने के लिए कोई डेटा नहीं है!');
+                return;
+            }
+
+            const headers = ['तारीख (Date)', 'कैटेगरी (Category)', 'पार्टी / ड्राइवर / लेबर', 'गाड़ी नंबर / ट्रिप विवरण', 'नोट्स (Notes)', 'राशि (Amount ₹)'];
+            const rows = transactions.map(tx => [
+                tx.date,
+                `"${getCategoryMeta(tx.type).label}"`,
+                `"${(tx.party || '').replace(/"/g, '""')}"`,
+                `"${(tx.vehicle || '').replace(/"/g, '""')}"`,
+                `"${(tx.notes || '').replace(/"/g, '""')}"`,
+                tx.amount
+            ]);
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Balu_Vyapar_Hisab_${getTodayStr(0)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('Excel / CSV रिपोर्ट डाउनलोड हो गई!');
+        }
+
+        // Business Name Modal Controls
+        function openBusinessNameModal() {
+            const current = localStorage.getItem(BIZ_NAME_KEY) || 'माँ नर्मदा सैंड सप्लायर्स (बालू व्यापार)';
+            document.getElementById('businessNameInput').value = current;
+            document.getElementById('businessNameModal').classList.remove('hidden');
+            document.getElementById('businessNameModal').classList.add('flex');
+        }
+
+        function closeBusinessNameModal() {
+            document.getElementById('businessNameModal').classList.add('hidden');
+            document.getElementById('businessNameModal').classList.remove('flex');
+        }
+
+        function saveBusinessName() {
+            const name = document.getElementById('businessNameInput').value.trim();
+            if (name) {
+                localStorage.setItem(BIZ_NAME_KEY, name);
+                updateBusinessTitleUI(name);
+                showToast('व्यापार का नाम अपडेट हो गया!');
+            }
+            closeBusinessNameModal();
+        }
+
+        function updateBusinessTitleUI(name) {
+            document.querySelector('#businessTitleDisplay span').textContent = name;
+            document.getElementById('printBusinessTitle').textContent = name;
+        }
+
+        // Reset Data Modal Controls
+        function openConfirmClearModal() {
+            document.getElementById('confirmClearModal').classList.remove('hidden');
+            document.getElementById('confirmClearModal').classList.add('flex');
+        }
+
+        function closeConfirmClearModal() {
+            document.getElementById('confirmClearModal').classList.add('hidden');
+            document.getElementById('confirmClearModal').classList.remove('flex');
+        }
+
+        function clearAllTransactions() {
+            transactions = [];
+            saveTransactions();
+            renderApp();
+            closeConfirmClearModal();
+            showToast('नया खाता शुरू हो गया! सभी पुराने रिकॉर्ड साफ़ कर दिए गए हैं।');
+        }
+
+        // Toast Helper
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
